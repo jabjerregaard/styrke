@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Styrke">
+<meta name="theme-color" content="#4F46E5">
+<title>Styrke</title>
+<link rel="manifest" id="manifest-link">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #4F46E5;
+  --primary-light: #818CF8;
+  --primary-dark: #3730A3;
+  --bg: #F3F4F6;
+  --card: #FFFFFF;
+  --text: #111827;
+  --text-secondary: #6B7280;
+  --text-tertiary: #9CA3AF;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --border: #E5E7EB;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tab-height: 56px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  overflow-x: hidden;
+}
+
+body {
+  padding-top: calc(var(--safe-top) + 8px);
+  padding-bottom: calc(var(--tab-height) + var(--safe-bottom) + 12px);
+}
+
+.view { display: none; padding: 16px; }
+.view.active { display: block; }
+
+/* Header */
+.view-header {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  letter-spacing: -0.5px;
+}
+
+.view-header small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+/* Bottom Tab Bar */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--tab-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  border-top: 1px solid var(--border);
+  z-index: 100;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: color 0.15s;
+}
+
+.tab.active { color: var(--primary); }
+
+.tab svg { width: 24px; height: 24px; }
+
+/* Buttons */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.btn:active { opacity: 0.8; transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-secondary {
+  background: var(--border);
+  color: var(--text);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-sm {
+  padding: 10px 16px;
+  font-size: 15px;
+  width: auto;
+  display: inline-block;
+}
+
+.btn-ghost {
+  background: none;
+  color: var(--primary);
+  padding: 10px 0;
+  font-size: 15px;
+}
+
+/* Pill selectors */
+.pill-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--card);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: all 0.15s;
+}
+
+.pill.active {
+  border-color: var(--primary);
+  background: #EEF2FF;
+  color: var(--primary);
+}
+
+.pill:active { transform: scale(0.96); }
+
+/* Freshness scale */
+.freshness-group {
+  display: flex;
+  gap: 8px;
+}
+
+.freshness-btn {
+  flex: 1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--card);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.freshness-btn.active {
+  border-color: transparent;
+  transform: scale(1.1);
+}
+
+.freshness-btn[data-val="1"].active { background: #FEE2E2; }
+.freshness-btn[data-val="2"].active { background: #FED7AA; }
+.freshness-btn[data-val="3"].active { background: #FEF3C7; }
+.freshness-btn[data-val="4"].active { background: #D1FAE5; }
+.freshness-btn[data-val="5"].active { background: #A7F3D0; }
+
+.freshness-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+}
+
+/* Equipment toggle */
+.equip-group { display: flex; gap: 8px; }
+
+.equip-btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--card);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.equip-btn.active {
+  border-color: var(--primary);
+  background: #EEF2FF;
+  color: var(--primary);
+}
+
+/* Fatigue tags */
+.fatigue-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.fatigue-tag {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fatigue-tag.fresh { background: #D1FAE5; color: #065F46; }
+.fatigue-tag.moderate { background: #FEF3C7; color: #92400E; }
+.fatigue-tag.recent { background: #FEE2E2; color: #991B1B; }
+.fatigue-tag.none { background: var(--bg); color: var(--text-secondary); }
+
+/* Workout suggestion card */
+.suggestion-card {
+  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  border-radius: var(--radius);
+  padding: 20px;
+  color: white;
+  margin-top: 16px;
+}
+
+.suggestion-card h3 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.suggestion-card .subtitle {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-bottom: 16px;
+}
+
+.suggestion-exercise {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255,255,255,0.15);
+  font-size: 15px;
+}
+
+.suggestion-exercise .sets-reps {
+  font-size: 14px;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.suggestion-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.suggestion-actions .btn {
+  flex: 1;
+}
+
+.btn-white {
+  background: white;
+  color: var(--primary);
+}
+
+.btn-outline-white {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+
+/* Log view */
+.log-timer {
+  text-align: center;
+  font-size: 36px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  margin-bottom: 16px;
+}
+
+.exercise-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.exercise-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.exercise-card-name {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.exercise-card-remove {
+  color: var(--danger);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.set-header {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr 44px;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  padding: 0 2px;
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr 44px;
+  gap: 8px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+
+.set-num {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.set-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px;
+  text-align: center;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-appearance: none;
+}
+
+.set-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: white;
+}
+
+.set-check {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.15s;
+}
+
+.set-check.done {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: var(--card);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-height: 70vh;
+  padding: 20px;
+  padding-bottom: calc(20px + var(--safe-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--text-tertiary);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.modal-search {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  margin-bottom: 12px;
+  background: var(--bg);
+}
+
+.modal-search:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.exercise-pick-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.exercise-pick-item:active { color: var(--primary); }
+
+.exercise-pick-item small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+/* History */
+.history-tabs {
+  display: flex;
+  gap: 0;
+  background: var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  margin-bottom: 16px;
+}
+
+.history-tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.history-tab.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.workout-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.workout-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.workout-card-date {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.workout-card-meta {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.workout-card-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #EEF2FF;
+  color: var(--primary);
+}
+
+.workout-card-detail {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.workout-card.expanded .workout-card-detail { display: block; }
+
+.workout-detail-exercise {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.workout-detail-exercise .name { font-weight: 500; }
+.workout-detail-exercise .info { color: var(--text-secondary); }
+
+.workout-card-delete {
+  margin-top: 12px;
+  text-align: right;
+}
+
+/* Progress chart */
+.progress-select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  background: var(--card);
+  color: var(--text);
+  margin-bottom: 16px;
+  -webkit-appearance: none;
+}
+
+.chart-container {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.chart-container canvas {
+  width: 100%;
+  height: 200px;
+}
+
+.pr-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pr-card {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.pr-card .value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.pr-card .label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Settings */
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+}
+
+.setting-item:last-child { border-bottom: none; }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-tertiary);
+}
+
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 15px; line-height: 1.5; }
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in { animation: fadeIn 0.25s ease-out; }
+
+/* Focus pills (multi-select) */
+.focus-pill {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+/* Exercise info toggle */
+.exercise-info-toggle {
+  color: var(--primary);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.exercise-info {
+  display: none;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 0 4px;
+  color: var(--text-secondary);
+}
+
+.exercise-info.show { display: block; }
+
+.exercise-info .ex-tip {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: #FEF3C7;
+  border-radius: 8px;
+  color: #92400E;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Suggestion exercise desc */
+.suggestion-exercise-desc {
+  display: none;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.85;
+  padding: 4px 0 8px;
+}
+
+.suggestion-exercise-desc.show { display: block; }
+
+.suggestion-exercise-desc .ex-tip {
+  margin-top: 4px;
+  padding: 6px 8px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* Suggestion tip banner */
+.suggestion-tip {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 8px;
+  font-size: 13px;
+  opacity: 0.9;
+  line-height: 1.4;
+}
+</style>
+</head>
+<body>
+
+<!-- ============ FORSLAG VIEW ============ -->
+<section id="view-forslag" class="view active">
+  <h1 class="view-header">Dagens Tr&aelig;ning<small id="today-date"></small></h1>
+
+  <div class="card">
+    <div class="card-title">Hvordan f&oslash;ler du dig?</div>
+    <div class="freshness-group" id="freshness-group">
+      <button class="freshness-btn" data-val="1">&#x1F629;</button>
+      <button class="freshness-btn" data-val="2">&#x1F614;</button>
+      <button class="freshness-btn active" data-val="3">&#x1F610;</button>
+      <button class="freshness-btn" data-val="4">&#x1F60A;</button>
+      <button class="freshness-btn" data-val="5">&#x1F525;</button>
+    </div>
+    <div class="freshness-labels"><span>Udmattet</span><span>Topform</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Udstyr</div>
+    <div class="equip-group" id="equip-group">
+      <button class="equip-btn active" data-val="kettlebell">&#x1F3CB;&#xFE0F; Kettlebells</button>
+      <button class="equip-btn" data-val="gym">&#x1F4AA; Tr&aelig;ningscenter</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tid</div>
+    <div class="pill-group" id="time-group">
+      <button class="pill" data-val="15">15 min</button>
+      <button class="pill active" data-val="30">30 min</button>
+      <button class="pill" data-val="45">45 min</button>
+      <button class="pill" data-val="60">60 min</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fokusomr&aring;der <span style="font-weight:400;text-transform:none;font-size:12px;color:var(--text-tertiary);">(valgfrit)</span></div>
+    <div class="pill-group" id="focus-group" style="flex-wrap:wrap;">
+      <button class="pill focus-pill" data-val="lænd">L&aelig;nd</button>
+      <button class="pill focus-pill" data-val="skuldre">Skuldre</button>
+      <button class="pill focus-pill" data-val="mave">Mave</button>
+      <button class="pill focus-pill" data-val="ryg">Ryg</button>
+      <button class="pill focus-pill" data-val="bryst">Bryst</button>
+      <button class="pill focus-pill" data-val="ben">Ben</button>
+      <button class="pill focus-pill" data-val="baller">Baller</button>
+      <button class="pill focus-pill" data-val="arme">Arme</button>
+      <button class="pill focus-pill" data-val="lægge">L&aelig;gge</button>
+    </div>
+  </div>
+
+  <div class="card" id="fatigue-card">
+    <div class="card-title">Seneste belastning</div>
+    <div class="fatigue-tags" id="fatigue-tags"></div>
+  </div>
+
+  <button class="btn btn-primary" id="btn-generate" style="margin-top: 8px;">Gener&eacute;r Tr&aelig;ning</button>
+
+  <div id="suggestion-area"></div>
+</section>
+
+<!-- ============ LOG VIEW ============ -->
+<section id="view-log" class="view">
+  <h1 class="view-header">Tr&aelig;ning<small id="log-subtitle"></small></h1>
+  <div class="log-timer" id="log-timer">00:00</div>
+  <div id="log-exercises"></div>
+  <button class="btn btn-ghost" id="btn-add-exercise">+ Tilf&oslash;j &Oslash;velse</button>
+  <div style="margin-top: 16px;">
+    <button class="btn btn-primary" id="btn-finish-workout">Afslut Tr&aelig;ning</button>
+  </div>
+</section>
+
+<!-- ============ HISTORIK VIEW ============ -->
+<section id="view-historik" class="view">
+  <h1 class="view-header">Historik</h1>
+  <div class="history-tabs">
+    <div class="history-tab active" data-tab="seneste">Seneste</div>
+    <div class="history-tab" data-tab="fremgang">Fremgang</div>
+  </div>
+  <div id="history-seneste"></div>
+  <div id="history-fremgang" style="display:none;">
+    <select class="progress-select" id="progress-exercise-select">
+      <option value="">V&aelig;lg &oslash;velse...</option>
+    </select>
+    <div id="progress-content"></div>
+  </div>
+</section>
+
+<!-- ============ INDSTILLINGER VIEW ============ -->
+<section id="view-settings" class="view">
+  <h1 class="view-header">Indstillinger</h1>
+  <div class="card">
+    <div class="setting-item">
+      <span>Eksport&eacute;r data</span>
+      <button class="btn btn-sm btn-secondary" id="btn-export">Download</button>
+    </div>
+    <div class="setting-item">
+      <span>Import&eacute;r data</span>
+      <button class="btn btn-sm btn-secondary" id="btn-import">V&aelig;lg fil</button>
+      <input type="file" id="import-file" accept=".json" style="display:none;">
+    </div>
+    <div class="setting-item">
+      <span>Ryd alle data</span>
+      <button class="btn btn-sm btn-danger" id="btn-clear-data">Ryd</button>
+    </div>
+  </div>
+  <div style="text-align:center; margin-top:32px; color: var(--text-tertiary); font-size: 13px;">
+    Styrke v1.0
+  </div>
+</section>
+
+<!-- ============ EXERCISE PICKER MODAL ============ -->
+<div class="modal-overlay" id="exercise-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">V&aelig;lg &Oslash;velse</div>
+    <input class="modal-search" id="modal-search" type="text" placeholder="S&oslash;g &oslash;velse...">
+    <div id="modal-exercise-list"></div>
+  </div>
+</div>
+
+<!-- ============ TAB BAR ============ -->
+<nav class="tab-bar">
+  <div class="tab active" data-view="forslag">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <span>Forslag</span>
+  </div>
+  <div class="tab" data-view="log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+    <span>Log</span>
+  </div>
+  <div class="tab" data-view="historik">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span>Historik</span>
+  </div>
+  <div class="tab" data-view="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Mere</span>
+  </div>
+</nav>
+
+<script>
+(function() {
+  'use strict';
+
+  // ==================== EXERCISE DATABASE ====================
+  // Sets/reps er konservative — tilpasset genstart efter pause
+  const EXERCISES = [
+    // Kettlebell
+    { id: 'kb_swing', name: 'Kettlebell Swing', equipment: 'kettlebell', muscleGroups: ['baglår', 'baller', 'ryg'], category: 'helkrop', defaultSets: 3, defaultReps: 10,
+      desc: 'Stå med fødderne i skulderbredde. Hold kettlebellen med begge hænder. Hæng den mellem benene med bøjede knæ, og driv hofterne eksplosivt frem så den svinger op til brysthøjde. Lad den falde kontrolleret tilbage.',
+      tip: 'Kraften kommer fra hofterne, IKKE armene. Hold ryggen ret og core spændt. Start let.' },
+    { id: 'kb_goblet_squat', name: 'Goblet Squat', equipment: 'kettlebell', muscleGroups: ['forlår', 'baller', 'core'], category: 'underkrop', defaultSets: 3, defaultReps: 8,
+      desc: 'Hold kettlebellen tæt ind til brystet med begge hænder. Sæt dig ned i en squat med brystet oppe og albuerne mellem knæene. Pres dig op igen.',
+      tip: 'Fantastisk øvelse til at lære squat-teknik. Kettlebellen hjælper med balancen. Gå så dybt du kan uden smerte.' },
+    { id: 'kb_press', name: 'Kettlebell Press', equipment: 'kettlebell', muscleGroups: ['skuldre', 'triceps'], category: 'overkrop_pres', defaultSets: 3, defaultReps: 6,
+      desc: 'Start med kettlebellen i rack-position (ved skulderen). Pres den lige op over hovedet til strakt arm. Sænk kontrolleret tilbage.',
+      tip: 'Spænd baller og core inden du presser — det giver stabilitet. Brug en lettere kettlebell til at starte.' },
+    { id: 'kb_row', name: 'Kettlebell Row', equipment: 'kettlebell', muscleGroups: ['ryg', 'biceps'], category: 'overkrop_trak', defaultSets: 3, defaultReps: 8,
+      desc: 'Læn dig forover med flad ryg, én hånd på knæet for støtte. Træk kettlebellen op mod hoften med den anden hånd. Sænk langsomt.',
+      tip: 'Tænk på at trække albuen bagud, ikke at løfte hånden. Hold ryggen helt flad.' },
+    { id: 'kb_clean', name: 'Kettlebell Clean', equipment: 'kettlebell', muscleGroups: ['skuldre', 'baglår', 'baller'], category: 'helkrop', defaultSets: 3, defaultReps: 6,
+      desc: 'Sving kettlebellen fra mellem benene op til rack-position ved skulderen i én flydende bevægelse. Kettlebellen ruller blødt rundt om håndleddet.',
+      tip: 'Øv med let vægt først. Undgå at kettlebellen smækker mod underarmen — hold den tæt ind til kroppen.' },
+    { id: 'kb_snatch', name: 'Kettlebell Snatch', equipment: 'kettlebell', muscleGroups: ['skuldre', 'baglår', 'ryg'], category: 'helkrop', defaultSets: 3, defaultReps: 5,
+      desc: 'Sving kettlebellen fra mellem benene helt op over hovedet i én bevægelse. Stræk armen i toppen og sænk kontrolleret.',
+      tip: 'Avanceret øvelse! Lær swing og clean først. Start med få reps og let vægt.' },
+    { id: 'kb_turkish_getup', name: 'Turkish Get-Up', equipment: 'kettlebell', muscleGroups: ['skuldre', 'core', 'baller'], category: 'helkrop', defaultSets: 2, defaultReps: 2,
+      desc: 'Lig på ryggen med kettlebellen presset op i én arm. Rejs dig helt op til stående position mens du holder kettlebellen over hovedet. Gå tilbage ned i omvendt rækkefølge.',
+      tip: 'Øv uden vægt først! Gå langsomt og kontrolleret. Det er en af de bedste øvelser for helkropsstyrke og stabilitet.' },
+    { id: 'kb_deadlift', name: 'Kettlebell Dødløft', equipment: 'kettlebell', muscleGroups: ['baglår', 'baller', 'ryg'], category: 'underkrop', defaultSets: 3, defaultReps: 8,
+      desc: 'Kettlebellen står mellem fødderne. Bøj i hofterne med let bøjede knæ, grib kettlebellen og rejs dig op ved at drive hofterne frem. Sænk den tilbage til gulvet.',
+      tip: 'Hold ryggen flad hele vejen. Tænk på at skubbe gulvet væk med fødderne. God begynderøvelse.' },
+    { id: 'kb_floor_press', name: 'Gulvpres', equipment: 'kettlebell', muscleGroups: ['bryst', 'triceps'], category: 'overkrop_pres', defaultSets: 3, defaultReps: 8,
+      desc: 'Lig på ryggen på gulvet med kettlebellen i én hånd. Pres den op til strakt arm. Sænk til albuen rører gulvet.',
+      tip: 'Gulvet begrænser bevægelsen naturligt — det er nemmere for skuldrene end bænkpres. God begynderøvelse.' },
+    { id: 'kb_halo', name: 'Kettlebell Halo', equipment: 'kettlebell', muscleGroups: ['skuldre', 'core'], category: 'core', defaultSets: 2, defaultReps: 8,
+      desc: 'Hold kettlebellen på hovedet ved hornene. Bevæg den i en cirkel rundt om hovedet, skiftevis i begge retninger.',
+      tip: 'God opvarmning! Brug en let kettlebell. Holder skuldre og core aktive.' },
+    { id: 'kb_windmill', name: 'Windmill', equipment: 'kettlebell', muscleGroups: ['core', 'skuldre', 'baglår'], category: 'core', defaultSets: 2, defaultReps: 5,
+      desc: 'Hold kettlebellen presset op over hovedet. Bøj langsomt til siden med strakte ben og rør den anden hånd mod gulvet. Hold øjnene på kettlebellen.',
+      tip: 'Kræver god skulderstabilitet. Start uden vægt for at lære bevægelsen.' },
+    { id: 'kb_lunge', name: 'Kettlebell Lunges', equipment: 'kettlebell', muscleGroups: ['forlår', 'baller'], category: 'underkrop', defaultSets: 3, defaultReps: 8,
+      desc: 'Hold kettlebellen ved brystet (goblet) eller i én hånd. Tag et langt skridt frem og sænk det bagerste knæ mod gulvet. Pres dig op og skift ben.',
+      tip: 'Hold overkroppen oprejst. Knæet bør ikke gå langt over tåen. Start med kropsvægt hvis det er ustabilt.' },
+    { id: 'kb_farmer_walk', name: 'Farmer Walk', equipment: 'kettlebell', muscleGroups: ['core', 'skuldre', 'underarme'], category: 'helkrop', defaultSets: 3, defaultReps: 1,
+      desc: 'Hold en kettlebell i hver hånd (eller én for ekstra core). Gå en strækning med oprejst holdning og spændt core. 1 rep = 30-40 meter eller 30 sek.',
+      tip: 'Simpelt men effektivt. Fantastisk for holdning og grebsstyrke. Bare gå!' },
+    { id: 'kb_pushup', name: 'Armstrækninger', equipment: 'kettlebell', muscleGroups: ['bryst', 'triceps', 'skuldre'], category: 'overkrop_pres', defaultSets: 3, defaultReps: 8,
+      desc: 'Klassiske armstrækninger. Hænderne i skulderbredde, kroppen i en lige linje fra hoved til fødder. Sænk brystet mod gulvet og pres op.',
+      tip: 'Kan ikke lave fulde? Start på knæene eller mod en væg/bænk. Hellere færre reps med god teknik end mange sjuskede.' },
+    { id: 'kb_plank', name: 'Planke', equipment: 'kettlebell', muscleGroups: ['core'], category: 'core', defaultSets: 3, defaultReps: 1,
+      desc: 'Hvil på underarmene og tæerne. Hold kroppen i en lige linje. Spænd mave og baller. 1 rep = hold så længe du kan (mål: 20-45 sek).',
+      tip: 'Kvalitet over tid. 20 sek med spændt core er bedre end 60 sek med hængende ryg.' },
+    { id: 'kb_calf_raise', name: 'Stående Tåhæv', equipment: 'kettlebell', muscleGroups: ['lægge'], category: 'underkrop', defaultSets: 3, defaultReps: 15,
+      desc: 'Stå med en kettlebell i én eller begge hænder. Hæv dig op på tæerne så højt du kan. Hold kort i toppen og sænk langsomt.',
+      tip: 'Kør langsomt og kontrolleret. Stå evt. på en kant (trappetrin) for ekstra stræk i bunden.' },
+
+    // Gym
+    { id: 'gym_bench', name: 'Bænkpres', equipment: 'gym', muscleGroups: ['bryst', 'skuldre', 'triceps'], category: 'overkrop_pres', defaultSets: 3, defaultReps: 8,
+      desc: 'Lig på bænken med fødderne i gulvet. Grib stangen lidt bredere end skulderbredde. Sænk stangen til brystet og pres op til strakte arme.',
+      tip: 'Klem skulderbladene sammen og hold dem nede. Start med bare stangen (20 kg) for at finde teknikken.' },
+    { id: 'gym_squat', name: 'Squat', equipment: 'gym', muscleGroups: ['forlår', 'baller', 'core'], category: 'underkrop', defaultSets: 3, defaultReps: 6,
+      desc: 'Stangen hviler på øvre ryg. Fødderne i skulderbredde. Sæt dig ned som om du sætter dig på en stol. Hold brystet oppe. Pres dig op igen.',
+      tip: 'Dybde kommer med tiden — start med at gå til 90 grader. Hold hælene i gulvet. Goblet squats er et godt alternativ.' },
+    { id: 'gym_deadlift', name: 'Dødløft', equipment: 'gym', muscleGroups: ['baglår', 'baller', 'ryg'], category: 'underkrop', defaultSets: 3, defaultReps: 5,
+      desc: 'Stangen over midten af foden. Bøj i hofterne, grib stangen. Flad ryg, bryst op. Rejs dig op ved at drive hofterne frem. Sænk kontrolleret.',
+      tip: 'Den vigtigste øvelse at lære korrekt! Hold ALTID ryggen flad. Start let og øg langsomt. Overvej rumænsk dødløft som alternativ.' },
+    { id: 'gym_ohp', name: 'Overhead Press', equipment: 'gym', muscleGroups: ['skuldre', 'triceps'], category: 'overkrop_pres', defaultSets: 3, defaultReps: 6,
+      desc: 'Stangen starter ved skuldrene. Pres den lige op over hovedet. Skub hovedet lidt frem når stangen passerer ansigtet. Sænk kontrolleret.',
+      tip: 'Spænd baller og core for stabilitet. Start med bare stangen eller håndvægte.' },
+    { id: 'gym_barbell_row', name: 'Barbell Row', equipment: 'gym', muscleGroups: ['ryg', 'biceps'], category: 'overkrop_trak', defaultSets: 3, defaultReps: 8,
+      desc: 'Bøj forover med flad ryg, ca. 45 grader. Træk stangen op mod maven. Klem skulderbladene sammen i toppen. Sænk kontrolleret.',
+      tip: 'Undgå at "rokke" med overkroppen. Brug en vægt du kan kontrollere. Hold ryggen flad.' },
+    { id: 'gym_pullup', name: 'Pull-ups', equipment: 'gym', muscleGroups: ['ryg', 'biceps'], category: 'overkrop_trak', defaultSets: 3, defaultReps: 5,
+      desc: 'Grib stangen med hænderne lidt bredere end skuldrene. Træk dig op til hagen er over stangen. Sænk kontrolleret.',
+      tip: 'Kan ikke lave pull-ups endnu? Brug assisteret pull-up maskine eller lat pulldown. Negatives (langsom ned) bygger også styrke.' },
+    { id: 'gym_lat_pulldown', name: 'Lat Pulldown', equipment: 'gym', muscleGroups: ['ryg', 'biceps'], category: 'overkrop_trak', defaultSets: 3, defaultReps: 10,
+      desc: 'Sid i maskinen med lårene under puden. Grib stangen bredt. Træk ned mod øvre bryst mens du klemmer skulderbladene sammen.',
+      tip: 'Godt alternativ til pull-ups! Træk med ryggen, ikke kun armene. Læn dig en smule bagud.' },
+    { id: 'gym_incline_bench', name: 'Incline Bænkpres', equipment: 'gym', muscleGroups: ['bryst', 'skuldre'], category: 'overkrop_pres', defaultSets: 3, defaultReps: 8,
+      desc: 'Bænken er sat op i 30-45 graders vinkel. Samme teknik som flad bænkpres, men stangen sænkes til øvre bryst.',
+      tip: 'Rammer mere øvre bryst og skuldre. Start lettere end dit normale bænkpres.' },
+    { id: 'gym_dumbbell_press', name: 'Håndvægtpres', equipment: 'gym', muscleGroups: ['bryst', 'triceps'], category: 'overkrop_pres', defaultSets: 3, defaultReps: 8,
+      desc: 'Lig på bænken med en håndvægt i hver hånd. Pres dem op til strakte arme. Sænk kontrolleret til albuerne er i 90 grader.',
+      tip: 'Mere skuldervenlig end stang. Håndvægte kræver mere stabilitet, så start lettere end du tror.' },
+    { id: 'gym_cable_row', name: 'Kabeltræk', equipment: 'gym', muscleGroups: ['ryg', 'biceps'], category: 'overkrop_trak', defaultSets: 3, defaultReps: 10,
+      desc: 'Sid med fødderne på pladen og let bøjede knæ. Træk håndtaget ind mod maven. Klem skulderbladene sammen. Sænk langsomt.',
+      tip: 'Hold ryggen oprejst — undgå at svaje frem og tilbage. Fokusér på at mærke rygmusklerne.' },
+    { id: 'gym_leg_press', name: 'Benpress', equipment: 'gym', muscleGroups: ['forlår', 'baller'], category: 'underkrop', defaultSets: 3, defaultReps: 10,
+      desc: 'Sid i maskinen med fødderne i skulderbredde på pladen. Bøj knæene mod brystet og pres pladen væk til næsten strakte ben.',
+      tip: 'Godt alternativ til squat. Lås ALDRIG knæene helt ud i toppen. Hold lænden mod sædet.' },
+    { id: 'gym_leg_curl', name: 'Leg Curl', equipment: 'gym', muscleGroups: ['baglår'], category: 'underkrop', defaultSets: 3, defaultReps: 10,
+      desc: 'Lig på maven i maskinen med puden bag anklerne. Bøj knæene og træk puden op mod ballerne. Sænk langsomt.',
+      tip: 'Vigtig øvelse for baglåret — forebygger skader. Kør kontrolleret, ikke for tungt.' },
+    { id: 'gym_leg_extension', name: 'Leg Extension', equipment: 'gym', muscleGroups: ['forlår'], category: 'underkrop', defaultSets: 3, defaultReps: 10,
+      desc: 'Sid i maskinen med puden foran skinnebenet. Stræk knæene og løft vægten. Sænk langsomt.',
+      tip: 'Undgå at bruge momentum. Kør med moderat vægt og kontrolleret bevægelse.' },
+    { id: 'gym_lateral_raise', name: 'Lateral Raise', equipment: 'gym', muscleGroups: ['skuldre'], category: 'overkrop_pres', defaultSets: 3, defaultReps: 12,
+      desc: 'Stå med en håndvægt i hver hånd. Løft armene ud til siderne til skulderhøjde med let bøjede albuer. Sænk langsomt.',
+      tip: 'Brug lette vægte! 3-5 kg er nok for de fleste. Albuerne bør være en smule bøjede.' },
+    { id: 'gym_bicep_curl', name: 'Biceps Curl', equipment: 'gym', muscleGroups: ['biceps'], category: 'overkrop_trak', defaultSets: 3, defaultReps: 10,
+      desc: 'Stå med håndvægte i begge hænder. Bøj albuerne og løft vægten op mod skuldrene. Sænk langsomt.',
+      tip: 'Hold albuerne tæt ind til kroppen. Undgå at svinge med overkroppen.' },
+    { id: 'gym_tricep_pushdown', name: 'Triceps Pushdown', equipment: 'gym', muscleGroups: ['triceps'], category: 'overkrop_pres', defaultSets: 3, defaultReps: 10,
+      desc: 'Stå ved kabelmaskinen med reb eller stang. Hold albuerne ind til kroppen og pres vægten ned til strakte arme. Slip langsomt op.',
+      tip: 'Kun underarmene bevæger sig. Hold overkroppen stille.' },
+    { id: 'gym_face_pull', name: 'Face Pull', equipment: 'gym', muscleGroups: ['skuldre', 'ryg'], category: 'overkrop_trak', defaultSets: 3, defaultReps: 12,
+      desc: 'Kabelmaskine med reb i ansigtshøjde. Træk rebet mod ansigtet mens du roterer hænderne udad. Klem skulderbladene.',
+      tip: 'Undervurderet øvelse! Fantastisk for skuldersundhed og holdning. Brug let vægt.' },
+    { id: 'gym_hip_thrust', name: 'Hip Thrust', equipment: 'gym', muscleGroups: ['baller', 'baglår'], category: 'underkrop', defaultSets: 3, defaultReps: 10,
+      desc: 'Sid på gulvet med øvre ryg mod en bænk. Rul stangen over hofterne. Pres hofterne op så kroppen er vandret. Klem ballerne i toppen.',
+      tip: 'Start med kropsvægt for at lære bevægelsen. Puden gør stangen mere komfortabel.' },
+    { id: 'gym_plank', name: 'Planke', equipment: 'gym', muscleGroups: ['core'], category: 'core', defaultSets: 3, defaultReps: 1,
+      desc: 'Hvil på underarmene og tæerne. Hold kroppen i en lige linje. Spænd mave og baller. 1 rep = hold så længe du kan (mål: 20-45 sek).',
+      tip: 'Kvalitet over tid. 20 sek med spændt core er bedre end 60 sek med hængende ryg.' },
+    { id: 'gym_hanging_leg_raise', name: 'Hængende Benløft', equipment: 'gym', muscleGroups: ['core'], category: 'core', defaultSets: 3, defaultReps: 8,
+      desc: 'Hæng i en pull-up stang. Løft knæene op mod brystet (eller strakte ben for sværere). Sænk kontrolleret.',
+      tip: 'Start med knæløft. Undgå at svinge — hold det kontrolleret. Kræver grebsstyrke.' },
+    { id: 'gym_calf_raise', name: 'Stående Tåhæv', equipment: 'gym', muscleGroups: ['lægge'], category: 'underkrop', defaultSets: 3, defaultReps: 15,
+      desc: 'Stå i tåhæv-maskinen eller med en stang på skuldrene. Hæv dig op på tæerne, hold kort i toppen, og sænk langsomt ned.',
+      tip: 'Kør hele bevægelsesbanen — stræk helt i bunden. Kan også laves i leg press-maskinen.' },
+    { id: 'gym_seated_calf_raise', name: 'Siddende Tåhæv', equipment: 'gym', muscleGroups: ['lægge'], category: 'underkrop', defaultSets: 3, defaultReps: 15,
+      desc: 'Sid i maskinen med puden over knæene. Hæv hælene så højt du kan og sænk langsomt.',
+      tip: 'Rammer den dybere del af læggen (soleus). God kombination med stående tåhæv.' },
+  ];
+
+  const MUSCLE_GROUPS = ['bryst', 'ryg', 'skuldre', 'biceps', 'triceps', 'forlår', 'baglår', 'baller', 'core'];
+  const MUSCLE_LABELS = {
+    bryst: 'Bryst', ryg: 'Ryg', skuldre: 'Skuldre', biceps: 'Biceps',
+    triceps: 'Triceps', 'forlår': 'Forlår', 'baglår': 'Baglår',
+    baller: 'Baller', core: 'Core', underarme: 'Underarme', 'lægge': 'Lægge'
+  };
+
+  // ==================== DATA LAYER ====================
+  const DB = {
+    getHistory() {
+      try { return JSON.parse(localStorage.getItem('styrke_history')) || { workouts: [] }; }
+      catch { return { workouts: [] }; }
+    },
+    saveHistory(h) { localStorage.setItem('styrke_history', JSON.stringify(h)); },
+    addWorkout(w) {
+      const h = this.getHistory();
+      h.workouts.unshift(w);
+      this.saveHistory(h);
+    },
+    deleteWorkout(id) {
+      const h = this.getHistory();
+      h.workouts = h.workouts.filter(w => w.id !== id);
+      this.saveHistory(h);
+    },
+    clearAll() {
+      localStorage.removeItem('styrke_history');
+    }
+  };
+
+  // ==================== STATE ====================
+  let state = {
+    freshness: 3,
+    equipment: 'kettlebell',
+    time: 30,
+    focusAreas: [],
+    currentView: 'forslag',
+    activeWorkout: null,
+    timerStart: null,
+    timerInterval: null,
+    currentSuggestion: null,
+    exercisePickCallback: null,
+  };
+
+  // ==================== NAVIGATION ====================
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    const view = document.getElementById('view-' + name);
+    if (view) {
+      view.classList.add('active');
+      view.classList.add('fade-in');
+      setTimeout(() => view.classList.remove('fade-in'), 250);
+    }
+    const tab = document.querySelector(`.tab[data-view="${name}"]`);
+    if (tab) tab.classList.add('active');
+    state.currentView = name;
+
+    if (name === 'forslag') updateFatigueTags();
+    if (name === 'historik') renderHistory();
+  }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => showView(tab.dataset.view));
+  });
+
+  // ==================== FORSLAG VIEW ====================
+  // Date
+  const days = ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+  const months = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+  const now = new Date();
+  document.getElementById('today-date').textContent =
+    days[now.getDay()] + ' ' + now.getDate() + '. ' + months[now.getMonth()];
+
+  // Freshness
+  document.getElementById('freshness-group').addEventListener('click', e => {
+    const btn = e.target.closest('.freshness-btn');
+    if (!btn) return;
+    document.querySelectorAll('.freshness-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.freshness = parseInt(btn.dataset.val);
+  });
+
+  // Equipment
+  document.getElementById('equip-group').addEventListener('click', e => {
+    const btn = e.target.closest('.equip-btn');
+    if (!btn) return;
+    document.querySelectorAll('.equip-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.equipment = btn.dataset.val;
+    updateFatigueTags();
+  });
+
+  // Time
+  document.getElementById('time-group').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    document.querySelectorAll('#time-group .pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.time = parseInt(btn.dataset.val);
+  });
+
+  // Focus areas (multi-select toggle)
+  const FOCUS_MAP = {
+    'lænd': ['ryg', 'core', 'baglår'],
+    'skuldre': ['skuldre'],
+    'mave': ['core'],
+    'ryg': ['ryg'],
+    'bryst': ['bryst'],
+    'ben': ['forlår', 'baglår', 'baller'],
+    'baller': ['baller'],
+    'arme': ['biceps', 'triceps'],
+    'lægge': ['lægge'],
+  };
+
+  document.getElementById('focus-group').addEventListener('click', e => {
+    const btn = e.target.closest('.focus-pill');
+    if (!btn) return;
+    btn.classList.toggle('active');
+    state.focusAreas = Array.from(document.querySelectorAll('#focus-group .focus-pill.active'))
+      .map(b => b.dataset.val);
+  });
+
+  // Fatigue tags
+  function getMuscleGroupLastTrained() {
+    const history = DB.getHistory();
+    const result = {};
+    MUSCLE_GROUPS.forEach(mg => { result[mg] = null; });
+
+    for (const workout of history.workouts.slice(0, 10)) {
+      const wDate = new Date(workout.date);
+      const daysAgo = Math.floor((Date.now() - wDate.getTime()) / (1000 * 60 * 60 * 24));
+      for (const ex of workout.exercises) {
+        const exDef = EXERCISES.find(e => e.id === ex.exerciseId);
+        if (!exDef) continue;
+        for (const mg of exDef.muscleGroups) {
+          if (result[mg] === null || daysAgo < result[mg]) {
+            result[mg] = daysAgo;
+          }
+        }
+      }
+    }
+    return result;
+  }
+
+  function updateFatigueTags() {
+    const container = document.getElementById('fatigue-tags');
+    const lastTrained = getMuscleGroupLastTrained();
+    const hasHistory = Object.values(lastTrained).some(v => v !== null);
+
+    if (!hasHistory) {
+      container.innerHTML = '<span class="fatigue-tag none">Ingen historik endnu</span>';
+      return;
+    }
+
+    container.innerHTML = MUSCLE_GROUPS.map(mg => {
+      const days = lastTrained[mg];
+      let cls, text;
+      if (days === null) {
+        cls = 'none'; text = MUSCLE_LABELS[mg] + ': -';
+      } else if (days === 0) {
+        cls = 'recent'; text = MUSCLE_LABELS[mg] + ': i dag';
+      } else if (days === 1) {
+        cls = 'recent'; text = MUSCLE_LABELS[mg] + ': i går';
+      } else if (days <= 3) {
+        cls = 'moderate'; text = MUSCLE_LABELS[mg] + ': ' + days + 'd';
+      } else {
+        cls = 'fresh'; text = MUSCLE_LABELS[mg] + ': ' + days + 'd';
+      }
+      return `<span class="fatigue-tag ${cls}">${text}</span>`;
+    }).join('');
+  }
+
+  // ==================== SUGGESTION ALGORITHM ====================
+  function generateWorkout(freshness, equipment, timeMinutes, focusAreas) {
+    const lastTrained = getMuscleGroupLastTrained();
+
+    // Resolve focus areas to muscle groups
+    const focusMuscles = new Set();
+    (focusAreas || []).forEach(area => {
+      (FOCUS_MAP[area] || []).forEach(m => focusMuscles.add(m));
+    });
+    const hasFocus = focusMuscles.size > 0;
+
+    // Volume parameters
+    const exerciseCounts = { 15: [3,4], 30: [4,5], 45: [5,7], 60: [6,8] };
+    const range = exerciseCounts[timeMinutes] || [4,6];
+    const numExercises = freshness <= 2 ? range[0] : (freshness >= 4 ? range[1] : Math.round((range[0]+range[1])/2));
+
+    const setsForFreshness = freshness <= 2 ? 2 : (freshness >= 4 ? 4 : 3);
+
+    // Find which categories need attention (oldest muscle groups)
+    const categoryMuscles = {
+      overkrop_pres: ['bryst', 'skuldre', 'triceps'],
+      overkrop_trak: ['ryg', 'biceps'],
+      underkrop: ['forlår', 'baglår', 'baller'],
+      helkrop: ['baglår', 'baller', 'ryg', 'skuldre'],
+      core: ['core'],
+    };
+
+    // Score each category — boost categories that match focus areas
+    const categoryScores = {};
+    for (const [cat, muscles] of Object.entries(categoryMuscles)) {
+      const daysValues = muscles.map(m => lastTrained[m]).filter(v => v !== null);
+      if (daysValues.length === 0) {
+        categoryScores[cat] = 999;
+      } else {
+        categoryScores[cat] = daysValues.reduce((a,b) => a+b, 0) / daysValues.length;
+      }
+      // Boost score heavily if category overlaps with focus areas
+      if (hasFocus && muscles.some(m => focusMuscles.has(m))) {
+        categoryScores[cat] += 1000;
+      }
+    }
+
+    // Sort categories by score (highest = needs most attention / focus match)
+    const sortedCategories = Object.entries(categoryScores)
+      .sort((a,b) => b[1] - a[1])
+      .map(e => e[0]);
+
+    // Build workout template
+    const template = [];
+    const usedCategories = new Set();
+
+    // Prioritize categories with highest scores
+    for (const cat of sortedCategories) {
+      if (template.length >= numExercises) break;
+
+      // For low freshness, prefer helkrop and core, limit isolation
+      if (freshness <= 2 && (cat === 'overkrop_pres' || cat === 'overkrop_trak') && template.length >= numExercises - 1) continue;
+
+      const available = EXERCISES.filter(e =>
+        e.equipment === equipment &&
+        e.category === cat
+      );
+      if (available.length === 0) continue;
+
+      // How many from this category?
+      let count = 1;
+      if (categoryScores[cat] > 5 && template.length + 2 <= numExercises) count = 2;
+
+      for (let i = 0; i < count && template.length < numExercises; i++) {
+        template.push(cat);
+        usedCategories.add(cat);
+      }
+    }
+
+    // Fill remaining slots
+    while (template.length < numExercises) {
+      const cat = sortedCategories.find(c => {
+        const available = EXERCISES.filter(e => e.equipment === equipment && e.category === c);
+        return available.length > template.filter(t => t === c).length;
+      });
+      if (!cat) break;
+      template.push(cat);
+    }
+
+    // Pick specific exercises
+    const recentExerciseIds = getRecentExerciseIds(3);
+    const selectedExercises = [];
+    const usedIds = new Set();
+
+    for (const cat of template) {
+      const candidates = EXERCISES.filter(e =>
+        e.equipment === equipment &&
+        e.category === cat &&
+        !usedIds.has(e.id)
+      );
+      if (candidates.length === 0) continue;
+
+      // Prefer exercises not recently done
+      const fresh = candidates.filter(e => !recentExerciseIds.has(e.id));
+      let pool = fresh.length > 0 ? fresh : candidates;
+
+      // If focus areas are set, prefer exercises that hit those muscles
+      if (hasFocus) {
+        const focusMatches = pool.filter(e => e.muscleGroups.some(m => focusMuscles.has(m)));
+        if (focusMatches.length > 0) pool = focusMatches;
+      }
+
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+
+      usedIds.add(pick.id);
+
+      // Get last used weight
+      const lastWeight = getLastWeight(pick.id);
+      const sets = Math.min(setsForFreshness, pick.defaultSets);
+      const reps = freshness <= 2 ? Math.max(pick.defaultReps - 2, 3) : pick.defaultReps;
+
+      selectedExercises.push({
+        exerciseId: pick.id,
+        name: pick.name,
+        sets,
+        reps,
+        suggestedWeight: lastWeight,
+      });
+    }
+
+    // Determine title
+    const catCounts = {};
+    template.forEach(c => { catCounts[c] = (catCounts[c] || 0) + 1; });
+    const dominant = Object.entries(catCounts).sort((a,b) => b[1]-a[1])[0]?.[0];
+
+    let focus;
+    if (hasFocus) {
+      const areaLabels = { 'lænd': 'Lænd', 'skuldre': 'Skuldre', 'mave': 'Mave', 'ryg': 'Ryg', 'bryst': 'Bryst', 'ben': 'Ben', 'baller': 'Baller', 'arme': 'Arme', 'lægge': 'Lægge' };
+      focus = 'Fokus: ' + focusAreas.map(a => areaLabels[a] || a).join(' + ');
+    } else if (usedCategories.size >= 3) focus = 'Helkropstræning';
+    else if (dominant === 'overkrop_pres' || dominant === 'overkrop_trak') focus = 'Overkrop';
+    else if (dominant === 'underkrop') focus = 'Underkrop';
+    else if (dominant === 'core') focus = 'Core';
+    else focus = 'Helkropstræning';
+
+    const intensity = freshness <= 2 ? 'Let Dag' : (freshness >= 4 ? 'Hård Dag' : 'Moderat');
+
+    return {
+      title: focus,
+      subtitle: intensity + ' \u00b7 ' + timeMinutes + ' min \u00b7 ' + selectedExercises.length + ' øvelser',
+      exercises: selectedExercises,
+      equipment,
+      freshness,
+      timeMinutes,
+    };
+  }
+
+  function getRecentExerciseIds(numWorkouts) {
+    const history = DB.getHistory();
+    const ids = new Set();
+    for (const w of history.workouts.slice(0, numWorkouts)) {
+      for (const ex of w.exercises) ids.add(ex.exerciseId);
+    }
+    return ids;
+  }
+
+  function getLastWeight(exerciseId) {
+    const history = DB.getHistory();
+    for (const w of history.workouts) {
+      for (const ex of w.exercises) {
+        if (ex.exerciseId === exerciseId && ex.sets && ex.sets.length > 0) {
+          const maxWeight = Math.max(...ex.sets.map(s => s.weight || 0));
+          if (maxWeight > 0) return maxWeight;
+        }
+      }
+    }
+    return null;
+  }
+
+  // Generate button
+  document.getElementById('btn-generate').addEventListener('click', () => {
+    const suggestion = generateWorkout(state.freshness, state.equipment, state.time, state.focusAreas);
+    state.currentSuggestion = suggestion;
+    renderSuggestion(suggestion);
+  });
+
+  function renderSuggestion(s) {
+    const area = document.getElementById('suggestion-area');
+    area.innerHTML = `
+      <div class="suggestion-card fade-in">
+        <h3>${s.title}</h3>
+        <div class="subtitle">${s.subtitle}</div>
+        ${s.exercises.map((ex, i) => {
+          const def = EXERCISES.find(e => e.id === ex.exerciseId);
+          return `
+          <div>
+            <div class="suggestion-exercise" data-toggle-desc="${i}" style="cursor:pointer;">
+              <span>${ex.name} <span style="font-size:12px;opacity:0.6;">&#9432;</span></span>
+              <span class="sets-reps">${ex.sets} x ${ex.reps}${ex.suggestedWeight ? ' @ ' + ex.suggestedWeight + 'kg' : ''}</span>
+            </div>
+            <div class="suggestion-exercise-desc" id="sdesc-${i}">
+              ${def?.desc || ''}
+              ${def?.tip ? '<div class="ex-tip">' + def.tip + '</div>' : ''}
+            </div>
+          </div>`;
+        }).join('')}
+        <div class="suggestion-tip">Tryk på en øvelse for at se beskrivelse og teknik-tips.</div>
+        <div class="suggestion-actions">
+          <button class="btn btn-white btn-sm" id="btn-start-suggestion">Start Træning</button>
+          <button class="btn btn-outline-white btn-sm" id="btn-new-suggestion">Nyt Forslag</button>
+        </div>
+      </div>
+    `;
+
+    // Toggle exercise descriptions
+    area.querySelectorAll('[data-toggle-desc]').forEach(el => {
+      el.addEventListener('click', () => {
+        const desc = document.getElementById('sdesc-' + el.dataset.toggleDesc);
+        desc.classList.toggle('show');
+      });
+    });
+
+    document.getElementById('btn-start-suggestion').addEventListener('click', () => {
+      startWorkoutFromSuggestion(s);
+    });
+    document.getElementById('btn-new-suggestion').addEventListener('click', () => {
+      const newS = generateWorkout(state.freshness, state.equipment, state.time, state.focusAreas);
+      state.currentSuggestion = newS;
+      renderSuggestion(newS);
+    });
+  }
+
+  // ==================== LOG VIEW ====================
+  function startWorkoutFromSuggestion(suggestion) {
+    state.activeWorkout = {
+      equipment: suggestion.equipment,
+      freshness: suggestion.freshness,
+      exercises: suggestion.exercises.map(ex => ({
+        exerciseId: ex.exerciseId,
+        name: ex.name,
+        sets: Array.from({ length: ex.sets }, () => ({
+          reps: ex.reps,
+          weight: ex.suggestedWeight || '',
+          done: false,
+        })),
+      })),
+    };
+    startTimer();
+    showView('log');
+    renderLogExercises();
+  }
+
+  function startBlankWorkout() {
+    state.activeWorkout = {
+      equipment: state.equipment,
+      freshness: state.freshness,
+      exercises: [],
+    };
+    startTimer();
+    renderLogExercises();
+  }
+
+  function startTimer() {
+    state.timerStart = Date.now();
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    state.timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+    document.getElementById('log-subtitle').textContent =
+      state.activeWorkout.equipment === 'kettlebell' ? 'Kettlebells' : 'Træningscenter';
+  }
+
+  function updateTimer() {
+    if (!state.timerStart) return;
+    const elapsed = Math.floor((Date.now() - state.timerStart) / 1000);
+    const min = Math.floor(elapsed / 60);
+    const sec = elapsed % 60;
+    document.getElementById('log-timer').textContent =
+      String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+  }
+
+  function renderLogExercises() {
+    const container = document.getElementById('log-exercises');
+    if (!state.activeWorkout || state.activeWorkout.exercises.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">\u{1F3CB}\u{FE0F}</div>
+          <p>Tilføj øvelser for at starte</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = state.activeWorkout.exercises.map((ex, ei) => {
+      const def = EXERCISES.find(e => e.id === ex.exerciseId);
+      return `
+      <div class="exercise-card">
+        <div class="exercise-card-header">
+          <div>
+            <div class="exercise-card-name">${ex.name}</div>
+            <div class="exercise-info-toggle" data-toggle-info="${ei}">Hvordan? &#9432;</div>
+          </div>
+          <div class="exercise-card-remove" data-ei="${ei}">\u2715</div>
+        </div>
+        <div class="exercise-info" id="exinfo-${ei}">
+          ${def?.desc || ''}
+          ${def?.tip ? '<div class="ex-tip">' + def.tip + '</div>' : ''}
+        </div>
+        <div class="set-header">
+          <div>Sæt</div><div>Reps</div><div>Kg</div><div></div>
+        </div>
+        ${ex.sets.map((set, si) => `
+          <div class="set-row">
+            <div class="set-num">${si + 1}</div>
+            <input class="set-input" type="text" inputmode="numeric" pattern="[0-9]*"
+                   value="${set.reps}" data-ei="${ei}" data-si="${si}" data-field="reps"
+                   placeholder="reps">
+            <input class="set-input" type="text" inputmode="decimal" pattern="[0-9.,]*"
+                   value="${set.weight}" data-ei="${ei}" data-si="${si}" data-field="weight"
+                   placeholder="kg">
+            <button class="set-check ${set.done ? 'done' : ''}" data-ei="${ei}" data-si="${si}">\u2713</button>
+          </div>
+        `).join('')}
+        <button class="btn btn-ghost" data-action="add-set" data-ei="${ei}" style="font-size:14px;">+ Tilføj Sæt</button>
+      </div>
+    `}).join('');
+
+    // Event delegation
+    container.addEventListener('input', handleLogInput);
+    container.addEventListener('click', handleLogClick);
+  }
+
+  function handleLogInput(e) {
+    const { ei, si, field } = e.target.dataset;
+    if (ei === undefined) return;
+    const set = state.activeWorkout.exercises[ei].sets[si];
+    if (field === 'reps') set.reps = parseInt(e.target.value) || 0;
+    if (field === 'weight') set.weight = parseFloat(e.target.value) || '';
+  }
+
+  function handleLogClick(e) {
+    // Info toggle
+    const infoToggle = e.target.closest('.exercise-info-toggle');
+    if (infoToggle) {
+      const info = document.getElementById('exinfo-' + infoToggle.dataset.toggleInfo);
+      if (info) info.classList.toggle('show');
+      return;
+    }
+    // Check button
+    const check = e.target.closest('.set-check');
+    if (check) {
+      const { ei, si } = check.dataset;
+      const set = state.activeWorkout.exercises[ei].sets[si];
+      set.done = !set.done;
+      check.classList.toggle('done');
+      return;
+    }
+    // Remove exercise
+    const remove = e.target.closest('.exercise-card-remove');
+    if (remove) {
+      state.activeWorkout.exercises.splice(parseInt(remove.dataset.ei), 1);
+      renderLogExercises();
+      return;
+    }
+    // Add set
+    const addSet = e.target.closest('[data-action="add-set"]');
+    if (addSet) {
+      const ei = parseInt(addSet.dataset.ei);
+      const ex = state.activeWorkout.exercises[ei];
+      const lastSet = ex.sets[ex.sets.length - 1];
+      ex.sets.push({ reps: lastSet?.reps || 8, weight: lastSet?.weight || '', done: false });
+      renderLogExercises();
+    }
+  }
+
+  // Add exercise button
+  document.getElementById('btn-add-exercise').addEventListener('click', () => {
+    if (!state.activeWorkout) {
+      startBlankWorkout();
+    }
+    openExercisePicker(exercise => {
+      state.activeWorkout.exercises.push({
+        exerciseId: exercise.id,
+        name: exercise.name,
+        sets: Array.from({ length: exercise.defaultSets }, () => ({
+          reps: exercise.defaultReps,
+          weight: getLastWeight(exercise.id) || '',
+          done: false,
+        })),
+      });
+      renderLogExercises();
+    });
+  });
+
+  // Finish workout
+  document.getElementById('btn-finish-workout').addEventListener('click', () => {
+    if (!state.activeWorkout || state.activeWorkout.exercises.length === 0) return;
+
+    const elapsed = state.timerStart ? Math.floor((Date.now() - state.timerStart) / 60000) : 0;
+
+    const workout = {
+      id: 'w_' + Date.now(),
+      date: new Date().toISOString(),
+      equipment: state.activeWorkout.equipment,
+      freshness: state.activeWorkout.freshness,
+      durationMinutes: elapsed,
+      exercises: state.activeWorkout.exercises.map(ex => ({
+        exerciseId: ex.exerciseId,
+        sets: ex.sets.filter(s => s.done || s.weight).map(s => ({
+          reps: parseInt(s.reps) || 0,
+          weight: parseFloat(s.weight) || 0,
+        })),
+      })).filter(ex => ex.sets.length > 0),
+    };
+
+    DB.addWorkout(workout);
+    clearInterval(state.timerInterval);
+    state.activeWorkout = null;
+    state.timerStart = null;
+    state.currentSuggestion = null;
+    document.getElementById('suggestion-area').innerHTML = '';
+    showView('forslag');
+  });
+
+  // ==================== EXERCISE PICKER MODAL ====================
+  function openExercisePicker(callback) {
+    state.exercisePickCallback = callback;
+    const modal = document.getElementById('exercise-modal');
+    const search = document.getElementById('modal-search');
+    search.value = '';
+    renderExerciseList('');
+    modal.classList.add('show');
+    setTimeout(() => search.focus(), 100);
+  }
+
+  function closeExercisePicker() {
+    document.getElementById('exercise-modal').classList.remove('show');
+    state.exercisePickCallback = null;
+  }
+
+  function renderExerciseList(query) {
+    const equip = state.activeWorkout?.equipment || state.equipment;
+    let exercises = EXERCISES.filter(e => e.equipment === equip);
+    if (query) {
+      const q = query.toLowerCase();
+      exercises = exercises.filter(e => e.name.toLowerCase().includes(q));
+    }
+
+    document.getElementById('modal-exercise-list').innerHTML = exercises.map(ex =>
+      `<div class="exercise-pick-item" data-id="${ex.id}">
+        ${ex.name}
+        <small>${ex.muscleGroups.map(m => MUSCLE_LABELS[m] || m).join(', ')}</small>
+        <small style="color:var(--text-secondary);margin-top:4px;font-style:italic;">${ex.desc?.substring(0, 80) || ''}...</small>
+      </div>`
+    ).join('');
+  }
+
+  document.getElementById('modal-search').addEventListener('input', e => {
+    renderExerciseList(e.target.value);
+  });
+
+  document.getElementById('modal-exercise-list').addEventListener('click', e => {
+    const item = e.target.closest('.exercise-pick-item');
+    if (!item) return;
+    const exercise = EXERCISES.find(ex => ex.id === item.dataset.id);
+    if (exercise && state.exercisePickCallback) {
+      state.exercisePickCallback(exercise);
+      closeExercisePicker();
+    }
+  });
+
+  document.getElementById('exercise-modal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeExercisePicker();
+  });
+
+  // ==================== HISTORY VIEW ====================
+  const historyTabs = document.querySelectorAll('.history-tab');
+  historyTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      historyTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const isRecent = tab.dataset.tab === 'seneste';
+      document.getElementById('history-seneste').style.display = isRecent ? 'block' : 'none';
+      document.getElementById('history-fremgang').style.display = isRecent ? 'none' : 'block';
+      if (!isRecent) populateProgressSelect();
+    });
+  });
+
+  function renderHistory() {
+    const history = DB.getHistory();
+    const container = document.getElementById('history-seneste');
+
+    if (history.workouts.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">\u{1F4CA}</div>
+          <p>Ingen træninger logget endnu.<br>Start en træning for at se din historik.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = history.workouts.map(w => {
+      const d = new Date(w.date);
+      const dateStr = d.getDate() + '. ' + months[d.getMonth()] + ' ' + d.getFullYear();
+      const equipLabel = w.equipment === 'kettlebell' ? '\u{1F3CB}\u{FE0F}' : '\u{1F4AA}';
+      const exCount = w.exercises.length;
+
+      return `
+        <div class="workout-card" data-wid="${w.id}">
+          <div class="workout-card-header" data-toggle="${w.id}">
+            <div>
+              <div class="workout-card-date">${dateStr}</div>
+              <div class="workout-card-meta">${equipLabel} ${exCount} øvelser \u00b7 ${w.durationMinutes} min</div>
+            </div>
+            <div class="workout-card-badge">${['','Udmattet','Træt','OK','Frisk','Topform'][w.freshness] || ''}</div>
+          </div>
+          <div class="workout-card-detail">
+            ${w.exercises.map(ex => {
+              const def = EXERCISES.find(e => e.id === ex.exerciseId);
+              const name = def ? def.name : ex.exerciseId;
+              const setsInfo = ex.sets.map(s => s.weight > 0 ? s.reps + 'x' + s.weight + 'kg' : s.reps + ' reps').join(', ');
+              return `<div class="workout-detail-exercise"><span class="name">${name}</span><span class="info">${setsInfo}</span></div>`;
+            }).join('')}
+            <div class="workout-card-delete">
+              <button class="btn btn-sm btn-danger" data-delete="${w.id}">Slet</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Toggle expand
+    container.addEventListener('click', e => {
+      const toggle = e.target.closest('[data-toggle]');
+      if (toggle) {
+        const card = toggle.closest('.workout-card');
+        card.classList.toggle('expanded');
+        return;
+      }
+      const del = e.target.closest('[data-delete]');
+      if (del) {
+        if (confirm('Slet denne træning?')) {
+          DB.deleteWorkout(del.dataset.delete);
+          renderHistory();
+        }
+      }
+    });
+  }
+
+  // ==================== PROGRESS VIEW ====================
+  function populateProgressSelect() {
+    const history = DB.getHistory();
+    const exerciseIds = new Set();
+    history.workouts.forEach(w => w.exercises.forEach(ex => exerciseIds.add(ex.exerciseId)));
+
+    const select = document.getElementById('progress-exercise-select');
+    select.innerHTML = '<option value="">Vælg øvelse...</option>';
+    exerciseIds.forEach(id => {
+      const def = EXERCISES.find(e => e.id === id);
+      if (def) {
+        select.innerHTML += `<option value="${id}">${def.name}</option>`;
+      }
+    });
+  }
+
+  document.getElementById('progress-exercise-select').addEventListener('change', e => {
+    if (e.target.value) renderProgress(e.target.value);
+    else document.getElementById('progress-content').innerHTML = '';
+  });
+
+  function renderProgress(exerciseId) {
+    const history = DB.getHistory();
+    const def = EXERCISES.find(e => e.id === exerciseId);
+    if (!def) return;
+
+    // Collect data points
+    const dataPoints = [];
+    for (const w of [...history.workouts].reverse()) {
+      for (const ex of w.exercises) {
+        if (ex.exerciseId !== exerciseId) continue;
+        for (const set of ex.sets) {
+          if (set.weight > 0) {
+            const e1rm = set.weight * (1 + set.reps / 30); // Epley
+            dataPoints.push({
+              date: new Date(w.date),
+              weight: set.weight,
+              reps: set.reps,
+              e1rm: Math.round(e1rm * 10) / 10,
+            });
+          }
+        }
+      }
+    }
+
+    if (dataPoints.length === 0) {
+      document.getElementById('progress-content').innerHTML = `
+        <div class="empty-state"><p>Ingen data for ${def.name} endnu.</p></div>
+      `;
+      return;
+    }
+
+    // Best stats
+    const maxWeight = Math.max(...dataPoints.map(d => d.weight));
+    const maxReps = Math.max(...dataPoints.map(d => d.reps));
+    const maxE1rm = Math.max(...dataPoints.map(d => d.e1rm));
+
+    document.getElementById('progress-content').innerHTML = `
+      <div class="pr-cards">
+        <div class="pr-card"><div class="value">${maxWeight}</div><div class="label">Max Kg</div></div>
+        <div class="pr-card"><div class="value">${maxReps}</div><div class="label">Max Reps</div></div>
+        <div class="pr-card"><div class="value">${Math.round(maxE1rm)}</div><div class="label">Est. 1RM</div></div>
+      </div>
+      <div class="chart-container" style="margin-top:12px;">
+        <canvas id="progress-chart" width="350" height="200"></canvas>
+      </div>
+    `;
+
+    drawChart(dataPoints);
+  }
+
+  function drawChart(dataPoints) {
+    const canvas = document.getElementById('progress-chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = (rect.width - 32) * dpr;
+    canvas.height = 200 * dpr;
+    canvas.style.width = (rect.width - 32) + 'px';
+    canvas.style.height = '200px';
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width - 32;
+    const h = 200;
+    const pad = { top: 20, right: 20, bottom: 30, left: 40 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    // Use e1rm values
+    const values = dataPoints.map(d => d.e1rm);
+    const minVal = Math.min(...values) * 0.9;
+    const maxVal = Math.max(...values) * 1.1;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Grid lines
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.top + (plotH / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '11px -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      const val = maxVal - (maxVal - minVal) * (i / 4);
+      ctx.fillText(Math.round(val) + '', pad.left - 6, y + 4);
+    }
+
+    if (dataPoints.length < 2) {
+      // Single point
+      const x = pad.left + plotW / 2;
+      const y = pad.top + plotH / 2;
+      ctx.fillStyle = '#4F46E5';
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    // Line
+    ctx.strokeStyle = '#4F46E5';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+
+    dataPoints.forEach((dp, i) => {
+      const x = pad.left + (plotW / (dataPoints.length - 1)) * i;
+      const y = pad.top + plotH - ((dp.e1rm - minVal) / (maxVal - minVal)) * plotH;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Dots
+    ctx.fillStyle = '#4F46E5';
+    dataPoints.forEach((dp, i) => {
+      const x = pad.left + (plotW / (dataPoints.length - 1)) * i;
+      const y = pad.top + plotH - ((dp.e1rm - minVal) / (maxVal - minVal)) * plotH;
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // X axis labels
+    ctx.fillStyle = '#9CA3AF';
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    const step = Math.max(1, Math.floor(dataPoints.length / 5));
+    dataPoints.forEach((dp, i) => {
+      if (i % step !== 0 && i !== dataPoints.length - 1) return;
+      const x = pad.left + (plotW / (dataPoints.length - 1)) * i;
+      ctx.fillText(dp.date.getDate() + '/' + (dp.date.getMonth() + 1), x, h - 6);
+    });
+  }
+
+  // ==================== SETTINGS ====================
+  document.getElementById('btn-export').addEventListener('click', () => {
+    const data = {
+      history: DB.getHistory(),
+      exportDate: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'styrke-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('btn-import').addEventListener('click', () => {
+    document.getElementById('import-file').click();
+  });
+
+  document.getElementById('import-file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (data.history) {
+          DB.saveHistory(data.history);
+          alert('Data importeret!');
+          renderHistory();
+          updateFatigueTags();
+        }
+      } catch {
+        alert('Ugyldig fil.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btn-clear-data').addEventListener('click', () => {
+    if (confirm('Er du sikker? Alle træningsdata slettes permanent.')) {
+      DB.clearAll();
+      renderHistory();
+      updateFatigueTags();
+      document.getElementById('suggestion-area').innerHTML = '';
+    }
+  });
+
+  // ==================== PWA MANIFEST ====================
+  const manifest = {
+    name: 'Styrke',
+    short_name: 'Styrke',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#F3F4F6',
+    theme_color: '#4F46E5',
+    icons: [{
+      src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#4F46E5"/><text x="50" y="68" text-anchor="middle" font-size="50" fill="white">S</text></svg>'),
+      sizes: '192x192',
+      type: 'image/svg+xml',
+    }]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+
+  // ==================== INIT ====================
+  updateFatigueTags();
+})();
+</script>
+</body>
+</html>
